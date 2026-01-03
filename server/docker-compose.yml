@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: noble
+      POSTGRES_PASSWORD: noble_pass
+      POSTGRES_DB: noble_db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://noble:noble_pass@db:5432/noble_db
+      JWT_SECRET: replace_this_with_a_strong_secret
+    depends_on:
+      - db
+    ports:
+      - "4000:4000"
+    command: sh -c "npm run migrate && npm start"
+
+volumes:
+  db_data:
